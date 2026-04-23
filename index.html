@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout_NIPE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Macro Planta based on uploaded image */
+        .macro-planta {
+            display: grid;
+            grid-template-columns: 80px 300px 300px 40px;
+            grid-template-rows: 60px 40px 300px 40px 60px;
+            gap: 4px;
+            background-color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            width: max-content;
+            margin: 0 auto;
+            transform: scale(0.85);
+            transform-origin: top center;
+        }
+
+        @media (max-width: 1024px) {
+            .macro-planta {
+                transform: scale(0.6);
+                margin-left: -50px;
+            }
+        }
+        @media (max-width: 768px) {
+            .macro-planta {
+                transform: scale(0.45);
+                margin-left: -100px;
+            }
+        }
+
+        .zona {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+            text-align: center;
+            border-radius: 4px;
+            padding: 8px;
+        }
+
+        /* Cores baseadas na imagem */
+        .z-adm { background-color: #888; color: white; }
+        .z-circ { background-color: #e5e5e5; }
+        .z-wc { background-color: #777; color: white; }
+        .z-deck {
+            background-color: #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed #94a3b8;
+        }
+        .z-jardim {
+            background-color: #064e3b;
+            color: #a7f3d0;
+            border: 2px solid #064e3b;
+        }
+
+        /* Grid Placement */
+        .adm-marcia { grid-column: 2; grid-row: 1; }
+        .adm-rosangela { grid-column: 3; grid-row: 1; }
+        .circ-top { grid-column: 2 / 5; grid-row: 2; }
+        .wc-area { grid-column: 1; grid-row: 3; }
+        .circ-left { grid-column: 1; grid-row: 1 / 3; background: #e5e5e5; writing-mode: vertical-rl; transform: rotate(180deg); }
+        .circ-mid-left { grid-column: 1; grid-row: 3; width: 40px; justify-self: end; background: #e5e5e5; writing-mode: vertical-rl; transform: rotate(180deg); }
+        .deck-area { grid-column: 2; grid-row: 3; }
+        .jardim-area { grid-column: 3; grid-row: 3; }
+        .circ-bot { grid-column: 2 / 5; grid-row: 4; }
+        .circ-right { grid-column: 4; grid-row: 3; writing-mode: vertical-rl; transform: rotate(180deg); }
+        .copa { grid-column: 2; grid-row: 5; width: 100px; justify-self: start; }
+        .adm-magali { grid-column: 2; grid-row: 5; width: 190px; justify-self: end; }
+        .coord { grid-column: 3; grid-row: 5; }
+
+        /* Elementos Internos do Deck (Móveis) */
+        .movel {
+            position: absolute;
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #1e293b;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .movel.ativo {
+            opacity: 1;
+        }
+
+        /* Estilos Móveis Leves */
+        .mesa-jantar { background-color: #e2e8f0; border: 1px solid #94a3b8; border-radius: 4px; }
+        .mesa-redonda { background-color: #e2e8f0; border: 1px solid #94a3b8; border-radius: 50%; }
+        .bancada { background-color: #cbd5e1; border: 1px solid #64748b; border-radius: 2px; }
+        
+        /* Acervo */
+        .poltrona-acervo { background-color: #10b981; color: white; border: 2px solid #047857; border-radius: 8px; font-size: 8px;}
+        .mesa-centro-acervo { background-color: #fcd34d; border: 2px solid #d97706; border-radius: 50%; }
+
+        /* Pufes */
+        .pufe { background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 50%; }
+
+        .pilar {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            background-color: #334155;
+            color: white;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+
+<body class="text-slate-800 p-4 md:p-6 lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <div class="max-w-[1600px] mx-auto w-full flex flex-col h-full">
+        <header class="mb-6 flex-shrink-0 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Layout_NIPE</h1>
+                <p class="text-slate-500 mt-1 text-sm">Visualizador de Cenários Ágeis (Deck 5x5m) e Indicação de Móveis Leves</p>
+            </div>
+            <div class="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-lg text-sm font-medium border border-emerald-200">
+                Acervo NIPE Incluído (4 Poltronas + 1 Mesa)
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow min-h-0">
+
+            <!-- Controles -->
+            <div class="lg:col-span-3 space-y-4 overflow-y-auto custom-scroll pr-2">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h2 class="font-bold text-sm mb-3 text-slate-500 uppercase tracking-wider">1. Cenário</h2>
+                    <div class="space-y-2">
+                        <button onclick="setOpcao(1)" id="btn-op1" class="w-full text-left px-4 py-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 transition text-sm">
+                            01. A Mesa Coletiva
+                        </button>
+                        <button onclick="setOpcao(2)" id="btn-op2" class="w-full text-left px-4 py-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition text-slate-600 font-medium text-sm">
+                            02. Café Modular (Bistrôs)
+                        </button>
+                        <button onclick="setOpcao(3)" id="btn-op3" class="w-full text-left px-4 py-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition text-slate-600 font-medium text-sm">
+                            03. Bancada & Lounge
+                        </button>
+                        <button onclick="setOpcao(4)" id="btn-op4" class="w-full text-left px-4 py-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition text-slate-600 font-medium text-sm">
+                            04. Roda de Conversa
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h2 class="font-bold text-sm mb-3 text-slate-500 uppercase tracking-wider">2. Modo de Uso</h2>
+                    <div class="flex gap-2">
+                        <button onclick="setModo('dia')" id="btn-dia" class="flex-1 py-2 bg-slate-800 text-white text-sm rounded shadow font-semibold">Dia a Dia</button>
+                        <button onclick="setModo('evento')" id="btn-evento" class="flex-1 py-2 bg-slate-100 text-slate-600 text-sm rounded font-semibold hover:bg-slate-200 border border-slate-200">Evento</button>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100/50 flex-grow">
+                    <h3 id="desc-title" class="font-bold text-indigo-900 mb-2 text-sm"></h3>
+                    <p id="desc-dia" class="text-xs text-indigo-800/80 mb-3 leading-relaxed"></p>
+                    <p id="desc-evento" class="text-xs text-indigo-800/80 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Planta Interativa -->
+            <div class="lg:col-span-6 bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute top-4 left-4 text-slate-400 text-xs font-semibold z-10"><i class="fas fa-arrows-alt"></i> Planta Interativa</div>
+                
+                <div class="macro-planta">
+                    <div class="zona z-adm adm-marcia">Sala ADM<br>Marcia</div>
+                    <div class="zona z-adm adm-rosangela">Sala ADM<br>Rosangela</div>
+                    <div class="zona z-circ circ-top">Circulação</div>
+                    <div class="zona z-circ circ-left">Acesso</div>
+                    <div class="zona z-wc wc-area" style="grid-row: 3 / 6;">WCs</div>
+                    <div class="zona z-circ circ-mid-left" style="grid-column: 2; width: 40px; justify-self: start;">Circ.</div>
+
+                    <div class="zona z-deck deck-area" id="deck-container">
+                        <span class="absolute top-2 left-2 text-slate-300 text-xs font-bold pointer-events-none z-0">Deck 5x5</span>
+
+                        <div class="pilar" style="top: 0; left: 0;">Pilar</div>
+                        <div class="pilar" style="bottom: 0; left: 0;">Pilar</div>
+
+                        <!-- ACERVO -->
+                        <div id="ac-pol1" class="movel poltrona-acervo">P1</div>
+                        <div id="ac-pol2" class="movel poltrona-acervo">P2</div>
+                        <div id="ac-pol3" class="movel poltrona-acervo">P3</div>
+                        <div id="ac-pol4" class="movel poltrona-acervo">P4</div>
+                        <div id="ac-centro" class="movel mesa-centro-acervo"></div>
+
+                        <!-- OPÇÃO 1 -->
+                        <div id="op1-mesa" class="movel mesa-jantar">Mesa Coletiva (6L)</div>
+
+                        <!-- OPÇÃO 2 -->
+                        <div id="op2-m1" class="movel mesa-jantar">Mesa Quad</div>
+                        <div id="op2-m2" class="movel mesa-jantar">Mesa Quad</div>
+                        <div id="op2-m3" class="movel mesa-redonda">Mesa Red</div>
+                        <div id="op2-m4" class="movel mesa-redonda">Bistrô</div>
+
+                        <!-- OPÇÃO 3 -->
+                        <div id="op3-bancada" class="movel bancada">Bancada Alta</div>
+                        <div id="op3-bancada2" class="movel bancada">Apoio</div>
+
+                        <!-- OPÇÃO 4 -->
+                        <div id="op4-pf1" class="movel pufe">Puf</div>
+                        <div id="op4-pf2" class="movel pufe">Puf</div>
+                        <div id="op4-pf3" class="movel pufe">Puf</div>
+                        <div id="op4-pf4" class="movel pufe">Puf</div>
+                        <div id="op4-pf5" class="movel pufe">Puf</div>
+                        <div id="op4-pf6" class="movel pufe">Puf</div>
+                    </div>
+
+                    <div class="zona z-jardim jardim-area">Jardim 5x5</div>
+                    <div class="zona z-circ circ-bot">Circulação</div>
+                    <div class="zona z-circ circ-right">Circulação</div>
+                    <div class="zona z-adm copa">COPA</div>
+                    <div class="zona z-adm adm-magali">Sala ADM Magali</div>
+                    <div class="zona z-adm coord">Coordenação</div>
+                </div>
+            </div>
+
+            <!-- Sidebar Móveis -->
+            <div class="lg:col-span-3 bg-white p-0 rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden h-full">
+                <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between flex-shrink-0">
+                    <h2 class="font-bold text-slate-800 text-sm">Indicação de Móveis</h2>
+                    <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full font-medium" id="budget-total">R$ 0,00</span>
+                </div>
+                
+                <div class="p-4 space-y-3 overflow-y-auto custom-scroll flex-grow" id="lista-moveis">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let opcaoAtual = 1;
+        let modoAtual = 'dia';
+
+        const moveisDatabase = {
+            acervo_poltrona: { nome: "Poltrona de Jardim (Acervo)", tipo: "Decoração", desc: "Já existente no NIPE. Leve, estilo vime/plástico injetado com almofada.", preco: 0, img: "Poltrona de Jardim (Acervo).jpg", link: "N/A" },
+            acervo_centro: { nome: "Mesa Centro Redonda (Acervo)", tipo: "Apoio", desc: "Já existente. Apenas decorativa para compor o lounge.", preco: 0, img: "Mesa Centro Redonda (Acervo).jpg", link: "N/A" },
+            
+            mesa_grande: { nome: "Mesa Retangular Coletiva", tipo: "Estrutura", desc: "Mesa em alumínio/madeira (parte do conjunto Oris Naterial).", preco: 3400.42, img: "Mesa Retangular Coletiva.jpg", link: "Leroy Merlin - Conjunto 6 Cadeiras" },
+            cadeira_jardim: { nome: "Cadeira Leve Nana", tipo: "Assento", desc: "Cadeira de jardim leve e fácil de transportar externa.", preco: 296.33, img: "Cadeira Leve de Jardim.jpg", link: "Mercado Livre - Cadeira Nana" },
+            
+            mesa_quadrada: { nome: "Mesa Quadrada Modular", tipo: "Estrutura", desc: "Mesa 75x89cm (parte do conjunto Oris Naterial).", preco: 2333.28, img: "Mesa Quadrada Modular.jpg", link: "Leroy Merlin - Conjunto 4 Cadeiras" },
+            mesa_bistro: { nome: "Mesa Bistro Redonda", tipo: "Estrutura", desc: "Mesa Bistro 1575 Redonda em Aço com Tampo Madeirado Carraro.", preco: 336.25, img: "Mesa Redonda Bistrô.jpg", link: "Estrela Móveis - Bistro Carraro" },
+            
+            bancada_alta: { nome: "Bancada Industrial Alta", tipo: "Estrutura", desc: "Bancada Industrial Alta de Madeira Canela/Branco.", preco: 237.99, img: "Bancada Alta Estreita.jpg", link: "DKadi Decor - Bancada" },
+            banqueta_alta: { nome: "Banqueta Alta Duo Carraro", tipo: "Assento", desc: "Banqueta alta (valor unitário calculado a partir do Kit de 2).", preco: 264.99, img: "Banqueta Alta Slim.jpg", link: "Amazon - Kit 2 Banquetas" },
+            
+            pufe_redondo: { nome: "Puff Redondo Orgânico", tipo: "Assento", desc: "Puff Redondo Orgânico para Sala Malu Linho M11 - D'Rossi.", preco: 230.90, img: "Pufe Redondo Simples.jpg", link: "D'Rossi - Puff Malu" }
+        };
+
+        const infoLayouts = {
+            1: {
+                titulo: "01. A Mesa Coletiva",
+                dia: "<strong>No Dia a Dia:</strong> Uma mesa retangular (2,40m) atende 6 pessoas confortavelmente usando cadeiras de jardim super leves e empilháveis. As 4 poltronas do acervo formam um pequeno lounge ao lado da mesa de centro.",
+                evento: "<strong>No Evento (30 pessoas):</strong> A mesa coletiva é empurrada facilmente para a borda superior servindo como uma ilha de buffet espetacular. As cadeiras são empilhadas no canto. O lounge do acervo é mantido.",
+                moveis: [
+                    { id: 'acervo_poltrona', qtd: 4 },
+                    { id: 'acervo_centro', qtd: 1 },
+                    { id: 'mesa_grande', qtd: 1 },
+                    { id: 'cadeira_jardim', qtd: 6 }
+                ]
+            },
+            2: {
+                titulo: "02. Café Modular (Bistrôs)",
+                dia: "<strong>No Dia a Dia:</strong> Mesas menores (quadradas e redondas) garantem privacidade para grupos separados ou refeições isoladas. Sendo modulares e leves, os alunos podem arrastar as mesas e unir como quiserem. Poltronas do acervo integram os cantos.",
+                evento: "<strong>No Evento:</strong> Mesas são espalhadas de forma isolada pelas bordas formando 'estações' de apoio (ex: bebidas num canto, doces no outro), diluindo a multidão que estaria aglomerada na Copa.",
+                moveis: [
+                    { id: 'acervo_poltrona', qtd: 4 },
+                    { id: 'mesa_quadrada', qtd: 2 },
+                    { id: 'mesa_bistro', qtd: 2 },
+                    { id: 'cadeira_jardim', qtd: 8 }
+                ]
+            },
+            3: {
+                titulo: "03. Bancada & Lounge",
+                dia: "<strong>No Dia a Dia:</strong> Uma bancada alta próxima ao jardim utiliza a verticalidade do espaço sem atrapalhar a circulação. As banquetas altas deixam o visual limpo. O centro do deck fica livre para as poltronas do acervo formarem uma grande área de descanso.",
+                evento: "<strong>No Evento:</strong> A bancada alta mostra o seu valor! Vira um grande bar/buffet sem precisar de nenhum ajuste. Perfeita para apoiar pratos e copos para o pessoal que interage em pé.",
+                moveis: [
+                    { id: 'acervo_poltrona', qtd: 4 },
+                    { id: 'acervo_centro', qtd: 1 },
+                    { id: 'bancada_alta', qtd: 2 },
+                    { id: 'banqueta_alta', qtd: 6 }
+                ]
+            },
+            4: {
+                titulo: "04. Roda de Conversa / Palestra",
+                dia: "<strong>No Dia a Dia:</strong> Cenário criado especificamente para a colaboração. Usa-se todo o acervo do NIPE, suplementado com pufes super baratos e práticos. A mesa de centro apoia notebooks. Excelente para workshops e apresentações de alunos.",
+                evento: "<strong>No Evento:</strong> Por serem pufes, é possível literalmente jogá-los no canto da parede. As poltronas são alinhadas ao fundo, criando um enorme 'vão central' desimpedido para uma recepção em pé clássica.",
+                moveis: [
+                    { id: 'acervo_poltrona', qtd: 4 },
+                    { id: 'acervo_centro', qtd: 1 },
+                    { id: 'pufe_redondo', qtd: 6 },
+                    { id: 'mesa_bistro', qtd: 1 } // Apoio palestrante
+                ]
+            }
+        };
+
+        function formatarMoeda(valor) {
+            return valor === 0 ? "Acervo" : "R$ " + valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        }
+
+        function renderizarSidebar() {
+            const lista = document.getElementById('lista-moveis');
+            const data = infoLayouts[opcaoAtual].moveis;
+            let html = '';
+            let budgetTotal = 0;
+
+            data.forEach(item => {
+                const movel = moveisDatabase[item.id];
+                const custo = movel.preco * item.qtd;
+                budgetTotal += custo;
+
+                // Color code pro placeholder de imagem
+                const colorCode = movel.preco === 0 ? 'bg-emerald-100 text-emerald-600 border-emerald-200' : 'bg-slate-100 text-slate-400 border-slate-200';
+
+                html += `
+                <div class="flex gap-3 bg-white border border-slate-100 p-3 rounded-xl hover:shadow-md hover:border-indigo-100 transition duration-200 group relative">
+                    <div class="w-16 h-16 rounded-lg ${colorCode} flex-shrink-0 flex items-center justify-center text-[10px] font-bold text-center p-1 border overflow-hidden bg-white">
+                        <img src="${movel.img}" class="w-full h-full object-cover rounded" alt="${movel.nome}" onerror="this.src='https://via.placeholder.com/64?text=IMG'" />
+                    </div>
+
+                    <div class="flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <h4 class="font-semibold text-slate-800 text-[13px] leading-tight pr-2">${movel.nome}</h4>
+                                <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-bold">x${item.qtd}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug">${movel.desc}</p>
+                        </div>
+                        
+                        <div class="flex justify-between items-end mt-2 pt-2 border-t border-slate-50 border-dashed">
+                            <div class="text-[9px] text-indigo-500 bg-indigo-50 px-1.5 py-0.5 rounded truncate max-w-[110px] font-medium" title="Link: ${movel.link}">
+                                <i class="fas fa-link mr-1"></i> ${movel.link}
+                            </div>
+                            <span class="font-bold text-sm ${movel.preco === 0 ? 'text-emerald-600' : 'text-slate-800'}">${formatarMoeda(custo)}</span>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            lista.innerHTML = html;
+            document.getElementById('budget-total').innerText = "Orçamento: " + formatarMoeda(budgetTotal);
+        }
+
+        function atualizarTextos() {
+            document.getElementById('desc-title').innerHTML = infoLayouts[opcaoAtual].titulo;
+            document.getElementById('desc-dia').innerHTML = infoLayouts[opcaoAtual].dia;
+            document.getElementById('desc-evento').innerHTML = infoLayouts[opcaoAtual].evento;
+
+            [1, 2, 3, 4].forEach(op => {
+                const btn = document.getElementById('btn-op' + op);
+                if (op === opcaoAtual) {
+                    btn.className = "w-full text-left px-4 py-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 transition text-sm shadow-sm";
+                } else {
+                    btn.className = "w-full text-left px-4 py-3 rounded-lg border border-slate-200 hover:border-indigo-300 transition text-slate-600 font-medium text-sm bg-white hover:bg-slate-50";
+                }
+            });
+            renderizarSidebar();
+        }
+
+        function setModo(modo) {
+            modoAtual = modo;
+            const btnDia = document.getElementById('btn-dia');
+            const btnEvento = document.getElementById('btn-evento');
+
+            if (modo === 'dia') {
+                btnDia.className = "flex-1 py-2 bg-slate-800 text-white text-sm rounded shadow font-semibold transition";
+                btnEvento.className = "flex-1 py-2 bg-slate-100 text-slate-600 text-sm rounded font-semibold hover:bg-slate-200 border border-slate-200 transition";
+            } else {
+                btnEvento.className = "flex-1 py-2 bg-slate-800 text-white text-sm rounded shadow font-semibold transition";
+                btnDia.className = "flex-1 py-2 bg-slate-100 text-slate-600 text-sm rounded font-semibold hover:bg-slate-200 border border-slate-200 transition";
+            }
+            renderizarLayout();
+        }
+
+        function setOpcao(opcao) {
+            opcaoAtual = opcao;
+            atualizarTextos();
+            renderizarLayout();
+        }
+
+        function renderizarLayout() {
+            document.querySelectorAll('.movel').forEach(el => {
+                el.classList.remove('ativo');
+                el.style = ''; 
+            });
+
+            const pols = [document.getElementById('ac-pol1'), document.getElementById('ac-pol2'), document.getElementById('ac-pol3'), document.getElementById('ac-pol4')];
+            const centro = document.getElementById('ac-centro');
+
+            if (opcaoAtual === 1) {
+                const mesa = document.getElementById('op1-mesa');
+                mesa.classList.add('ativo'); centro.classList.add('ativo');
+                pols.forEach(p => p.classList.add('ativo'));
+
+                pols.forEach(p => { p.style.width = '35px'; p.style.height = '35px'; });
+                centro.style.width = '40px'; centro.style.height = '40px';
+
+                if (modoAtual === 'dia') {
+                    mesa.style.width = '140px'; mesa.style.height = '60px';
+                    mesa.style.bottom = '40px'; mesa.style.left = '40px';
+                    
+                    pols[0].style.top = '30px'; pols[0].style.right = '70px';
+                    pols[1].style.top = '30px'; pols[1].style.right = '20px';
+                    pols[2].style.top = '80px'; pols[2].style.right = '70px';
+                    pols[3].style.top = '80px'; pols[3].style.right = '20px';
+                    centro.style.top = '55px'; centro.style.right = '45px';
+                } else {
+                    mesa.style.width = '160px'; mesa.style.height = '50px';
+                    mesa.style.top = '10px'; mesa.style.left = '40px';
+                    
+                    pols[0].style.bottom = '10px'; pols[0].style.right = '50px';
+                    pols[1].style.bottom = '10px'; pols[1].style.right = '10px';
+                    pols[2].style.bottom = '50px'; pols[2].style.right = '50px';
+                    pols[3].style.bottom = '50px'; pols[3].style.right = '10px';
+                    centro.style.bottom = '30px'; centro.style.right = '30px';
+                }
+            }
+
+            if (opcaoAtual === 2) {
+                const m1 = document.getElementById('op2-m1');
+                const m2 = document.getElementById('op2-m2');
+                const m3 = document.getElementById('op2-m3');
+                const m4 = document.getElementById('op2-m4');
+                [m1, m2, m3, m4].forEach(m => m.classList.add('ativo'));
+                pols.forEach(p => p.classList.add('ativo'));
+                
+                pols.forEach(p => { p.style.width = '35px'; p.style.height = '35px'; });
+
+                if (modoAtual === 'dia') {
+                    m1.style.width = '70px'; m1.style.height = '70px'; m1.style.bottom = '20px'; m1.style.left = '60px';
+                    m2.style.width = '70px'; m2.style.height = '70px'; m2.style.top = '60px'; m2.style.left = '60px';
+                    m3.style.width = '60px'; m3.style.height = '60px'; m3.style.top = '40px'; m3.style.right = '40px';
+                    m4.style.width = '50px'; m4.style.height = '50px'; m4.style.bottom = '40px'; m4.style.right = '60px';
+                    
+                    pols[0].style.bottom = '10px'; pols[0].style.right = '10px';
+                    pols[1].style.bottom = '10px'; pols[1].style.right = '50px';
+                    pols[2].style.top = '10px'; pols[2].style.right = '10px';
+                    pols[3].style.top = '10px'; pols[3].style.left = '10px';
+                } else {
+                    m1.style.bottom = '10px'; m1.style.left = '10px'; m1.style.width = '50px'; m1.style.height = '100px';
+                    m2.style.top = '10px'; m2.style.left = '60px'; m2.style.width = '80px'; m2.style.height = '40px';
+                    m3.style.top = '10px'; m3.style.right = '10px';
+                    m4.style.bottom = '10px'; m4.style.right = '10px';
+                    
+                    pols[0].style.bottom = '60px'; pols[0].style.right = '10px';
+                    pols[1].style.bottom = '100px'; pols[1].style.right = '10px';
+                    pols[2].style.top = '60px'; pols[2].style.right = '10px';
+                    pols[3].style.top = '100px'; pols[3].style.right = '10px';
+                }
+            }
+
+            if (opcaoAtual === 3) {
+                const b1 = document.getElementById('op3-bancada');
+                const b2 = document.getElementById('op3-bancada2');
+                b1.classList.add('ativo'); b2.classList.add('ativo');
+                pols.forEach(p => p.classList.add('ativo')); centro.classList.add('ativo');
+
+                pols.forEach(p => { p.style.width = '35px'; p.style.height = '35px'; });
+                centro.style.width = '40px'; centro.style.height = '40px';
+
+                if (modoAtual === 'dia') {
+                    b1.style.width = '40px'; b1.style.height = '160px'; b1.style.top = '40px'; b1.style.right = '30px';
+                    b2.style.width = '80px'; b2.style.height = '40px'; b2.style.top = '10px'; b2.style.left = '60px';
+                    
+                    pols[0].style.bottom = '20px'; pols[0].style.left = '60px';
+                    pols[1].style.bottom = '20px'; pols[1].style.left = '110px';
+                    pols[2].style.bottom = '70px'; pols[2].style.left = '60px';
+                    pols[3].style.bottom = '70px'; pols[3].style.left = '110px';
+                    centro.style.bottom = '45px'; centro.style.left = '85px';
+                } else {
+                    b1.style.width = '40px'; b1.style.height = '160px'; b1.style.top = '40px'; b1.style.right = '10px';
+                    b2.style.width = '120px'; b2.style.height = '40px'; b2.style.top = '10px'; b2.style.left = '60px';
+                    
+                    pols[0].style.bottom = '10px'; pols[0].style.left = '10px';
+                    pols[1].style.bottom = '50px'; pols[1].style.left = '10px';
+                    pols[2].style.bottom = '90px'; pols[2].style.left = '10px';
+                    pols[3].style.bottom = '130px'; pols[3].style.left = '10px';
+                    centro.style.bottom = '70px'; centro.style.left = '50px';
+                }
+            }
+
+            if (opcaoAtual === 4) {
+                const pufs = [document.getElementById('op4-pf1'), document.getElementById('op4-pf2'), document.getElementById('op4-pf3'), document.getElementById('op4-pf4'), document.getElementById('op4-pf5'), document.getElementById('op4-pf6')];
+                pufs.forEach(p => p.classList.add('ativo'));
+                pols.forEach(p => p.classList.add('ativo'));
+                centro.classList.add('ativo');
+
+                pols.forEach(p => { p.style.width = '40px'; p.style.height = '40px'; });
+                centro.style.width = '50px'; centro.style.height = '50px';
+                pufs.forEach(p => { p.style.width = '30px'; p.style.height = '30px'; });
+
+                if (modoAtual === 'dia') {
+                    centro.style.top = '120px'; centro.style.left = '120px';
+                    
+                    pols[0].style.top = '60px'; pols[0].style.left = '80px';
+                    pols[1].style.top = '60px'; pols[1].style.left = '160px';
+                    pols[2].style.bottom = '60px'; pols[2].style.left = '80px';
+                    pols[3].style.bottom = '60px'; pols[3].style.left = '160px';
+
+                    pufs[0].style.top = '120px'; pufs[0].style.left = '50px';
+                    pufs[1].style.top = '120px'; pufs[1].style.left = '200px';
+                    pufs[2].style.top = '90px'; pufs[2].style.left = '125px';
+                    pufs[3].style.bottom = '90px'; pufs[3].style.left = '125px';
+                    pufs[4].style.top = '150px'; pufs[4].style.left = '80px';
+                    pufs[5].style.top = '150px'; pufs[5].style.left = '160px';
+                } else {
+                    centro.style.top = '10px'; centro.style.left = '10px';
+                    
+                    pols[0].style.bottom = '10px'; pols[0].style.left = '60px';
+                    pols[1].style.bottom = '10px'; pols[1].style.left = '110px';
+                    pols[2].style.bottom = '10px'; pols[2].style.left = '160px';
+                    pols[3].style.bottom = '10px'; pols[3].style.left = '210px';
+
+                    pufs[0].style.top = '10px'; pufs[0].style.right = '10px';
+                    pufs[1].style.top = '50px'; pufs[1].style.right = '10px';
+                    pufs[2].style.top = '90px'; pufs[2].style.right = '10px';
+                    pufs[3].style.top = '130px'; pufs[3].style.right = '10px';
+                    pufs[4].style.top = '170px'; pufs[4].style.right = '10px';
+                    pufs[5].style.top = '210px'; pufs[5].style.right = '10px';
+                }
+            }
+        }
+
+        atualizarTextos();
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+        document.head.appendChild(link);
+    </script>
+</body>
+</html>
